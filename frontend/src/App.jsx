@@ -5,7 +5,7 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const sample = 'I need a premium-looking website for my clothing brand. It should have all necessary features and be ready ASAP.'
 
 function App() {
-  const [request, setRequest] = useState(sample)
+  const [request, setRequest] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [clarifying, setClarifying] = useState(false)
@@ -104,10 +104,29 @@ async function clarify() {
   }
 }
 
-  function copy(text) { navigator.clipboard?.writeText(text).catch(() => setError('Clipboard access was blocked by your browser.')) }
+  async function copy(text) {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable')
+      await navigator.clipboard.writeText(text)
+    } catch {
+      setError('Clipboard access was blocked or unavailable. Try copying the text directly from the brief.')
+    }
+  }
   function exportBrief() {
-    const content = `${brief}\n\nDELIVERABLES CHECKLIST\n${(result?.checklist || []).map(x => `- ${x}`).join('\n')}\n\nQUESTIONS FOR CLIENT\n${(result?.questions || []).map(x => `- ${x}`).join('\n')}`
-    const blob = new Blob([content], { type: 'text/plain' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'briefready-project-brief.txt'; a.click(); URL.revokeObjectURL(url)
+    const checklist = (result?.checklist || []).map(x => `- ${x}`).join('\n') || '- Not generated.'
+    const questions = (result?.questions || []).length
+      ? result.questions.map(x => `- ${x}`).join('\n')
+      : '- No outstanding clarification questions.'
+    const content = `${brief}\n\nDELIVERABLES CHECKLIST\n${checklist}\n\nQUESTIONS FOR CLIENT\n${questions}\n`
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'briefready-project-brief.txt'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
   }
 
   return <div className="app-shell">

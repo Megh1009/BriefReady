@@ -6,7 +6,7 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const sample = 'I need a premium-looking website for my clothing brand. It should have all necessary features and be ready ASAP.'
 
 function App() {
-  const [request, setRequest] = useState(sample)
+  const [request, setRequest] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [clarifying, setClarifying] = useState(false)

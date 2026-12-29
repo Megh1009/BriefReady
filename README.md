@@ -1,158 +1,152 @@
 # BriefReady
 
-**Turn informal client requests into clear, reviewable project requirements.**
+**From vague client requests to decision-ready project briefs.**
 
-BriefReady is an AI-powered requirements analysis tool for freelancers, small development teams, and agencies. It transforms informal client messages into structured project briefs by identifying confirmed information, highlighting ambiguity, and exposing missing requirements before development begins.
+BriefReady is an AI-assisted requirements analysis tool for freelancers and small development teams. It turns an informal client message into a structured, reviewable brief by separating **Confirmed**, **Unclear**, and **Missing** information.
 
-**Live Demo:** https://briefready-frontend-iota.vercel.app/
+The goal is to make uncertainty visible before development begins, while keeping the user in control of every clarification and final decision.
 
-**GitHub Repository:** https://github.com/Megh1009/BriefReady
+## Live project
 
-**Backend API:** https://briefready-1-jowm.onrender.com
+- **Frontend:** https://briefready-frontend-iota.vercel.app/
+- **Backend API:** https://briefready-1-jowm.onrender.com
+- **Backend health:** https://briefready-1-jowm.onrender.com/api/health
+- **API documentation:** https://briefready-1-jowm.onrender.com/docs
+- **GitHub repository:** https://github.com/Megh1009/BriefReady
 
-**API Documentation:** https://briefready-1-jowm.onrender.com/docs
+> The backend is hosted on Render. Depending on the hosting plan and recent activity, the service may need time to wake after inactivity.
 
-> Note: The backend uses Render's free service and may take some time to wake after inactivity.
+## Features
 
----
+### Requirement analysis
+- Analyse informal client requests using Google Gemini.
+- Organise extracted details into Confirmed, Unclear, and Missing categories.
+- Show supporting source wording for relevant findings.
+- Surface absent or ambiguous information instead of silently inventing requirements.
 
-## 1. Problem
+### Clarification workflow
+- Generate prioritised questions for unresolved details.
+- Show “Did you mean...?” choice cards for vague phrases.
+- Keep suggested interpretations under user control.
+- Accept client replies and update the analysis while retaining previously confirmed information.
 
-Client requests are often incomplete, informal, and ambiguous. Missing details about features, target audience, deliverables, deadlines, and technical requirements can lead to misunderstandings, scope changes, delays, and rework.
+### Eight-field readiness indicator
+The readiness score counts only explicitly confirmed details across these eight fields:
 
-## 2. Solution
+1. Project type
+2. Target audience
+3. Features / functionality
+4. Pages / deliverables
+5. Design preferences
+6. Content responsibility
+7. Deadline
+8. Technical requirements
 
-BriefReady analyses the client's original message and converts it into an evidence-linked requirements overview.
+The score is a review aid. It does not guarantee completeness, implementation readiness, or client approval.
 
-It helps users identify what is confirmed, understand ambiguous statements, detect missing information, and prepare a structured project brief before development begins.
+### Editable project brief
+- Generate an editable professional project brief.
+- Provide an editable deliverables checklist.
+- Copy the brief.
+- Export a formatted PDF containing the original request, requirements overview, brief, checklist, and clarification questions.
 
-## 3. Key Features
+### Saved project history
+- Save project records to Neon PostgreSQL.
+- View saved projects and reopen them.
+- Update and delete saved records.
+- Retrieve saved work after refreshing the browser.
 
-- **AI-assisted requirement extraction:** Extracts project information from natural-language requests.
-- **Evidence-linked classification:** Organises requirements into Confirmed, Unclear, and Missing categories.
-- **Eight-field readiness score:** Tracks project type, audience, features, pages or deliverables, design, content responsibility, deadline, and technical requirements.
-- **Clarification questions:** Generates prioritised questions to resolve uncertainties.
-- **Did you mean...? suggestions:** Offers possible interpretations that require human selection.
-- **Client clarification workflow:** Updates analysis using client answers while preserving previously confirmed information.
-- **Editable project brief:** Generates a structured brief and deliverables checklist.
-- **Copy and export:** Supports copying and exporting the generated brief as a text file.
-- **Error handling:** Provides feedback for empty requests and backend failures.
+## How it works
 
-## 4. How It Works
+1. Paste the client's original request.
+2. Analyse the request.
+3. Review Confirmed, Unclear, and Missing details.
+4. Answer clarification questions or select a suggested interpretation.
+5. Update the analysis with the client's answers.
+6. Review and edit the project brief and checklist.
+7. Save the project or export the PDF.
 
-1. Submit the client's original project request.
-2. Analyse and classify requirements as Confirmed, Unclear, or Missing.
-3. Review evidence, suggested interpretations, and clarification questions.
-4. Enter client responses to update the analysis.
-5. Review and edit the generated project brief.
-6. Copy or export the final draft.
+## Technology stack
 
-## 5. Readiness Indicator
-
-BriefReady evaluates eight core requirement fields:
-
-| Field | Description |
+| Layer | Technology |
 |---|---|
-| Project type | Type of project |
-| Target audience | Intended users or customers |
-| Features | Required functionality |
-| Pages or deliverables | Expected project outputs |
-| Design preferences | Visual and UX expectations |
-| Content responsibility | Who provides content and assets |
-| Deadline | Expected delivery timeline |
-| Technical requirements | Technologies and constraints |
+| Frontend | React 18, Vite, CSS, Motion for React |
+| Backend | Python, FastAPI |
+| Validation | Pydantic |
+| AI | Google Gemini through `google-genai` |
+| Database | Neon PostgreSQL |
+| Database access | SQLAlchemy, psycopg |
+| PDF generation | jsPDF |
+| Frontend hosting | Vercel |
+| Backend hosting | Render |
 
-The readiness score counts only explicitly confirmed fields. Unclear and missing fields do not contribute to the score. A higher score indicates that more core information has been established, but does not guarantee project approval or implementation readiness.
-
-## 6. AI Workflow and Architecture
-
-BriefReady uses Google Gemini to assist with understanding informal requests, extracting requirements, and identifying ambiguities.
-
-The backend processes the AI-assisted analysis, validates and structures the results, and returns them to the frontend. Client clarification answers can then be used to update the existing analysis.
+## Architecture
 
 ```text
-Client Request
-      |
-      v
-React Frontend
-      |
-      v
-FastAPI Backend
-      |
-      v
-Google Gemini
-      |
-      v
-Backend Validation
-      |
-      v
-Confirmed / Unclear / Missing
-      |
-      v
-Clarification Workflow
-      |
-      v
-Project Brief + Checklist
-      |
-      v
-Copy / Export
+User
+ |
+ v
+React + Vite frontend
+ |  VITE_API_URL
+ v
+FastAPI backend
+ |-------------------------|
+ |                         |
+ v                         v
+Google Gemini          Neon PostgreSQL
+(requirement analysis) (saved project history)
 ```
 
-AI-generated interpretations remain suggestions until reviewed or confirmed by the user.
+The frontend handles request input, review, clarification, project history, editing, and PDF export. The backend handles analysis, clarification, validation, and database operations.
 
-## 7. Technology Stack
+## API endpoints
 
-| Component | Technologies |
-|---|---|
-| Frontend | React, Vite, CSS |
-| Animations | Motion for React |
-| Backend | Python, FastAPI, Pydantic |
-| AI Integration | Google Gemini, Google Gen AI Python SDK |
-| Frontend Hosting | Vercel |
-| Backend Hosting | Render |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Backend health check |
+| POST | `/api/analyze` | Analyse an initial project request |
+| POST | `/api/clarify` | Process clarification answers and update the analysis |
+| POST | `/api/projects` | Create a saved project |
+| GET | `/api/projects` | List saved projects |
+| GET | `/api/projects/{project_id}` | Retrieve a saved project |
+| PUT | `/api/projects/{project_id}` | Update a saved project |
+| DELETE | `/api/projects/{project_id}` | Delete a saved project |
 
-## 8. Project Structure
+Full interactive documentation: https://briefready-1-jowm.onrender.com/docs
 
-```text
-BriefReady/
-├── backend/
-│   ├── main.py
-│   ├── requirements.txt
-│   └── .env
-│
-└── frontend/
-    ├── index.html
-    ├── package.json
-    ├── package-lock.json
-    └── src/
-        ├── App.jsx
-        ├── main.jsx
-        └── style.css
-```
+## Run locally
 
-The `.env` file is created locally and must not be committed to GitHub.
+### Prerequisites
 
-## 9. Run Locally
+- Python 3.10 or later
+- Node.js and npm
+- A Google Gemini API key
+- A PostgreSQL database (Neon can be used)
 
-**Prerequisites:** Python 3.10+, Node.js, npm, and a Google Gemini API key.
-
-### Backend
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Megh1009/BriefReady.git
-cd BriefReady/backend
+cd BriefReady
+```
 
+### 2. Set up the backend
+
+Create a virtual environment:
+
+```bash
+cd backend
 python -m venv .venv
 ```
 
-Activate the virtual environment:
+Activate it:
 
-**Windows PowerShell:**
+**Windows PowerShell**
 ```powershell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 ```
 
-**macOS/Linux:**
+**macOS / Linux**
 ```bash
 source .venv/bin/activate
 ```
@@ -163,12 +157,15 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Create `backend/.env`:
+Create `backend/.env` with these values:
 
 ```env
-GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=your_supported_gemini_model
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+DATABASE_URL=your_postgresql_connection_string
 ```
+
+The model value above matches the backend's current default. A deployment can override it through its environment configuration. Use the model configured for your own Gemini project if it differs.
 
 Start the backend:
 
@@ -176,80 +173,82 @@ Start the backend:
 uvicorn main:app --reload
 ```
 
-### Frontend
+The API should be available at `http://localhost:8000`.
 
-Open a second terminal:
+### 3. Set up the frontend
+
+Open a second terminal from the repository root:
 
 ```bash
-cd BriefReady/frontend
+cd frontend
 npm install
-npm run dev
 ```
 
-Open the Vite URL, usually:
-
-http://localhost:5173
-
-The frontend uses `http://localhost:8000` as its default local backend URL. To configure another backend, create `frontend/.env`:
+Create `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8000
 ```
 
-Restart Vite after changing environment variables.
+Start the frontend:
 
-## 10. API Endpoints
+```bash
+npm run dev
+```
 
-| Method | Endpoint | Description |
+Open the local URL printed by Vite (usually `http://localhost:5173`).
+
+Restart the Vite development server after changing frontend environment variables.
+
+## Environment variables
+
+| Variable | Used by | Purpose |
 |---|---|---|
-| GET | `/api/health` | Checks backend availability |
-| POST | `/api/analyze` | Analyses the original client request |
-| POST | `/api/clarify` | Updates analysis using client answers |
+| `GEMINI_API_KEY` | Backend | Authenticates requests to Google Gemini |
+| `GEMINI_MODEL` | Backend | Selects the Gemini model |
+| `DATABASE_URL` | Backend | PostgreSQL connection string |
+| `VITE_API_URL` | Frontend | Backend base URL |
 
-Full interactive documentation: https://briefready-1-jowm.onrender.com/docs
+Keep secrets in local `.env` files or the hosting provider's environment settings. Never add real API keys or database credentials to frontend source code or Git commits.
 
-## 11. Testing
+## Testing
 
-The following manual development checks were performed:
+The team performed manual development checks and live functional testing of the main application flows, including:
 
-- Detailed and vague project requests.
-- Missing and ambiguous requirement detection.
-- Multi-round clarification updates.
-- Empty input validation.
-- Long request processing.
-- Backend failure handling.
-- Professional brief generation.
-- Copy and text export functionality.
-- Mobile responsiveness using browser device emulation.
+- Initial requirement analysis and Confirmed / Unclear / Missing classification.
+- Clarification answers and brief updates.
+- Saving a project, refreshing, and reopening it from project history.
+- PDF export.
+- Editing the original request after analysis to ensure old results are cleared.
+- Input validation and API error-state handling.
+- Checking the interface at a mobile viewport.
 
-These were manual development checks, not a formal independent QA process or user study.
+These are manual functional checks, not an independent formal QA study or user research.
 
-## 12. Privacy and Security
+## Limitations and responsible use
 
-- Gemini API credentials are stored on the backend.
-- Secret environment files must never be committed to GitHub.
-- Avoid entering passwords, payment information, or sensitive personal data.
-- AI-generated requirements and briefs should be reviewed by a human before use.
+- AI-generated analysis may need human correction and is not guaranteed to be complete.
+- Gemini availability can be affected by provider quotas, rate limits, or temporary service outages.
+- Saved project access currently uses a random `owner_key` stored in browser `localStorage`. This is lightweight prototype ownership, not full account-based authentication.
+- No external project-management or client-messaging integrations are included.
+- The readiness score is a review aid, not proof of client approval or project completeness.
 
-## 13. Team
+Users should confirm unresolved decisions with the client before treating them as agreed project requirements.
 
-**Team Name: Tech Trails**
+## Future improvements
 
-| Member | Role | Contributions |
-|---|---|---|
-| **Megh Parikh** | Team Leader | Project development, backend implementation, AI integration, requirements analysis workflow, deployment, testing, and repository management. |
-| **Anushka Nayak** | Team Member | Frontend development, UI implementation, styling, animations, feature integration, and interface testing. |
+- Add proper user authentication and stronger project-level access controls.
+- Expand automated tests for API validation, database operations, and edge cases.
+- Improve monitoring and recovery guidance for AI-provider failures.
+- Explore collaboration, controlled project sharing, and additional export formats.
 
-Both members collaborated on developing and improving the BriefReady MVP.
+## Team
 
-## 14. Future Improvements
+**Tech Trails — Code Warriors India 2026**
 
-- PDF export and improved document formatting.
-- Additional project templates.
-- More granular requirement validation.
-- Secure project history and user accounts.
-- Improved collaboration and client approval workflows.
+- **Megh Parikh** — Team leader
+- **Anushka Nayak** — Team member
 
-## License
+## Build and tool disclosure
 
-No reuse license has been selected. Unless a license is added to the repository, no permission for reuse is granted by this README.
+The project uses Google Gemini, Neon PostgreSQL, Vercel, and Render. AI tools, templates, external services, and reused code should be disclosed according to the requirements of the event.
